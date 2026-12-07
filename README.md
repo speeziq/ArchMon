@@ -1,17 +1,30 @@
-# ArchMon
+<p align="center">
+  <img src="assets/archmon-banner.svg" alt="ArchMon system monitor banner" width="100%">
+</p>
 
-ArchMon is a native Rust desktop system monitor designed for Arch Linux. It brings live hardware readings, process activity, and resource history together in one dashboard. System data is collected locally from Linux interfaces and available hardware drivers.
+<p align="center">
+  <strong>A native, real-time system monitor built with Rust for Arch Linux.</strong><br>
+  Live hardware readings, process tools, and resource history in one desktop dashboard.
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#install-on-arch-linux">Install</a> ·
+  <a href="#project-structure">Project structure</a> ·
+  <a href="#about">About</a> ·
+  <a href="#license">License</a>
+</p>
 
 ## Features
 
-- **Overview:** live CPU, memory, GPU, network, storage, and temperature readings where supported.
-- **Hardware:** CPU and GPU details, sensor readings, and mounted storage.
-- **Processes:** filter and sort processes, inspect properties and memory mappings, and view open file descriptors. Process termination sends SIGTERM after confirmation.
+- **Overview:** CPU, memory, GPU, network, storage, and temperature readings where supported.
+- **Hardware:** processor and graphics details, sensors, mounted filesystems, and per-core CPU usage.
+- **Processes:** filter and sort processes, inspect properties and memory mappings, view open file descriptors, and send SIGTERM after confirmation.
 - **History:** interactive resource charts with zoom, pan, and hover inspection.
 - **System:** distribution, kernel, machine, memory, graphics, and network-interface details.
 - **About:** application and developer information.
 
-GPU readings depend on the driver: AMD/Intel data is read from Linux DRM sysfs, while NVIDIA details use `nvidia-smi` when installed. Unsupported readings are shown as unavailable. Access to another user's process details may be restricted by Linux permissions.
+GPU readings depend on the driver. AMD/Intel data is read from Linux DRM sysfs; NVIDIA details use `nvidia-smi` when installed. Unsupported readings are shown as unavailable. Linux permissions may restrict access to another user's process details.
 
 ## Install on Arch Linux
 
@@ -27,9 +40,9 @@ From the project directory, run the installer as your regular user:
 bash install.sh
 ```
 
-The installer builds the release version, then installs the `archmon` command, application-menu entry, and `assets/systeam-monitor.svg` icon system-wide. It uses `sudo` only to copy files under `/usr`. Launch ArchMon from the application menu or run `archmon`.
+It builds the release version, then installs the `archmon` command, application-menu entry, and icon system-wide. It uses `sudo` only to copy files under `/usr`. Launch ArchMon from your application menu or run `archmon`.
 
-To remove ArchMon:
+To uninstall:
 
 ```bash
 bash uninstall.sh
@@ -43,14 +56,42 @@ cargo test
 cargo build --release
 ```
 
-## Project layout
+## Interesting implementation
 
-- `src/` — application, system monitoring, and GUI pages
-- `assets/archmon.desktop` — Linux application-menu entry
-- `assets/systeam-monitor.svg` — application icon
-- `install.sh` / `uninstall.sh` — system-wide installation and removal
+`sysinfo` can report a process's CPU use relative to one core, so a busy process may exceed 100% on a multi-core system. ArchMon normalizes it against the number of logical CPUs:
 
-## Credits
+```rust
+(cpu_usage / logical_cpus as f32).clamp(0.0, 100.0)
+```
+
+For example, `48%` reported on a 16-logical-CPU machine becomes `3%` of the total CPU capacity. The implementation is in [`normalize_process_cpu`](src/monitor/mod.rs#L217).
+
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `src/main.rs` | Starts the native window and configures its initial size and title. |
+| `src/app.rs` | Owns application state, navigation, custom title bar, and page routing. |
+| `src/monitor/mod.rs` | Samples CPU, memory, disks, network, processes, and historical data. |
+| `src/monitor/gpu.rs` | Reads supported GPU metrics from Linux drivers and available NVIDIA tools. |
+| `src/monitor/sensors.rs` | Reads CPU temperature from Linux hardware-monitor interfaces. |
+| `src/ui/mod.rs` | Defines navigation pages, shared components, and the visual theme. |
+| `src/ui/dashboard.rs` | Renders the overview dashboard and live resource charts. |
+| `src/ui/hardware.rs` | Displays processor, memory, graphics, and storage details. |
+| `src/ui/processes.rs` | Implements process search, sorting, inspection, and termination actions. |
+| `src/ui/history.rs` | Displays historical resource charts. |
+| `src/ui/system.rs` | Shows operating-system and machine information. |
+| `src/ui/about.rs` | Shows application and developer details. |
+| `src/ui/charts.rs` | Shared interactive chart helpers. |
+| `assets/archmon.desktop` | Linux application-menu entry. |
+| `assets/systeam-monitor.svg` | ArchMon application icon. |
+| `assets/archmon-banner.svg` | README project banner. |
+| `install.sh` / `uninstall.sh` | System-wide installation and removal scripts. |
+| `Cargo.toml` / `Cargo.lock` | Rust package configuration and locked dependencies. |
+| `LICENSE` | MIT license. |
+
+## About
+
 - **Developer:** Speeziq
 - **GitHub:** [github.com/speeziq](https://github.com/speeziq)
 - **Discord:** `speeziq`
@@ -58,4 +99,4 @@ cargo build --release
 
 ## License
 
-ArchMon is released under the [MIT License](./LICENSE).
+ArchMon is released under the [MIT License](LICENSE).
