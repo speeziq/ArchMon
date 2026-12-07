@@ -31,6 +31,9 @@
 - **System:** distribution, kernel, machine, memory, graphics, and network-interface details.
 - **About:** application and developer information.
 
+<img width="1920" height="1048" alt="archmon-screenshot" src="https://github.com/user-attachments/assets/1ca617fb-5074-4104-b8b4-c901c54543cc" />
+
+
 GPU readings depend on the driver. AMD/Intel data is read from Linux DRM sysfs; NVIDIA details use `nvidia-smi` when installed. Unsupported readings are shown as unavailable. Linux permissions may restrict access to another user's process details.
 
 ## Install on Arch Linux
