@@ -8,6 +8,13 @@
 </p>
 
 <p align="center">
+  <img alt="Built with Rust" src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white">
+  <img alt="Arch Linux" src="https://img.shields.io/badge/Arch_Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white">
+  <img alt="GUI: egui" src="https://img.shields.io/badge/GUI-egui%200.29-6559C6?style=flat-square">
+  <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-3DA639?style=flat-square">
+</p>
+
+<p align="center">
   <a href="#features">Features</a> ·
   <a href="#install-on-arch-linux">Install</a> ·
   <a href="#project-structure">Project structure</a> ·
