@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=ArchMon
+Comment=Real-time system monitor for Arch Linux
+Exec=archmon
+Icon=systeam-monitor
+Terminal=false
+Categories=System;Monitor;
+Keywords=system;monitor;cpu;gpu;memory;
+StartupNotify=true
