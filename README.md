@@ -24,15 +24,13 @@
 
 ## Features
 
-- **Overview:** CPU, memory, GPU, network, storage, and temperature readings where supported.
+- **Overview:** CPU, memory, GPU, network throughput, storage, and temperature readings where supported.
 - **Hardware:** processor and graphics details, sensors, mounted filesystems, and per-core CPU usage.
-- **Processes:** filter and sort processes, inspect properties and memory mappings, view open file descriptors, and send SIGTERM after confirmation.
-- **History:** interactive resource charts with zoom, pan, and hover inspection.
+- **Processes:** application icons; search by app name, PID, executable, command, or state; sorting; process details; memory mappings; open file descriptors; and confirmed SIGTERM to a process and its children.
+- **Networking:** current IPv4/IPv6 TCP and UDP sockets, local and remote addresses, ports, and connection state.
+- **History:** interactive resource charts and a session-lifetime list of desktop applications seen by ArchMon, with names, icons, and running/closed state. Application entries are matched from system, user, Flatpak, and Snap desktop files; PNG, ICO, and SVG icons are supported.
 - **System:** distribution, kernel, machine, memory, graphics, and network-interface details.
 - **About:** application and developer information.
-
-<img width="1920" height="1048" alt="archmon-screenshot" src="https://github.com/user-attachments/assets/1ca617fb-5074-4104-b8b4-c901c54543cc" />
-
 
 GPU readings depend on the driver. AMD/Intel data is read from Linux DRM sysfs; NVIDIA details use `nvidia-smi` when installed. Unsupported readings are shown as unavailable. Linux permissions may restrict access to another user's process details.
 
@@ -83,13 +81,19 @@ For example, `48%` reported on a 16-logical-CPU machine becomes `3%` of the tota
 | `src/main.rs` | Starts the native window and configures its initial size and title. |
 | `src/app.rs` | Owns application state, navigation, custom title bar, and page routing. |
 | `src/monitor/mod.rs` | Samples CPU, memory, disks, network, processes, and historical data. |
+| `src/monitor/connections.rs` | Parses Linux IPv4/IPv6 TCP and UDP socket tables from `/proc/net`. |
 | `src/monitor/gpu.rs` | Reads supported GPU metrics from Linux drivers and available NVIDIA tools. |
 | `src/monitor/sensors.rs` | Reads CPU temperature from Linux hardware-monitor interfaces. |
 | `src/ui/mod.rs` | Defines navigation pages, shared components, and the visual theme. |
 | `src/ui/dashboard.rs` | Renders the overview dashboard and live resource charts. |
 | `src/ui/hardware.rs` | Displays processor, memory, graphics, and storage details. |
-| `src/ui/processes.rs` | Implements process search, sorting, inspection, and termination actions. |
-| `src/ui/history.rs` | Displays historical resource charts. |
+| `src/ui/processes.rs` | Renders and coordinates the process list and its controls. |
+| `src/ui/Procssing/filter.rs` | Filters processes by name, PID, executable, command, or state, and sorts results. |
+| `src/ui/Procssing/icons.rs` | Matches desktop applications and resolves, loads, and displays PNG, ICO, and SVG icons. |
+| `src/ui/Procssing/dialogs.rs` | Renders process actions, properties, memory maps, and open-file dialogs. |
+| `src/ui/Procssing/procfs.rs` | Reads and parses process memory maps and open file descriptors. |
+| `src/ui/history.rs` | Displays historical resource charts and applications observed during the current session. |
+| `src/ui/networking.rs` | Displays current TCP/UDP connections and endpoint details. |
 | `src/ui/system.rs` | Shows operating-system and machine information. |
 | `src/ui/about.rs` | Shows application and developer details. |
 | `src/ui/charts.rs` | Shared interactive chart helpers. |
